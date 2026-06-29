@@ -3,8 +3,6 @@ import Google from "next-auth/providers/google";
 import { type JWT } from "next-auth/jwt";
 import { type Session } from "next-auth";
 
-import { upsertUserProfile } from "@/lib/db/users";
-
 async function refreshAccessToken(token: JWT) {
   try {
     const url = "https://oauth2.googleapis.com/token";
@@ -60,34 +58,21 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     signIn: "/",
   },
   callbacks: {
-    async signIn({ user }) {
-      if (user.id && user.email) {
-        try {
-          await upsertUserProfile({
-            uid: user.id,
-            email: user.email,
-            name: user.name ?? null,
-            image: user.image ?? null,
-          });
-        } catch (error) {
-          console.error("[Finisieve] Failed to upsert user profile:", error);
-        }
-      }
+    async signIn() {
       return true;
     },
     async jwt({ token, account }) {
       // On initial sign in, save OAuth credentials
       if (account) {
-        return {
-          ...token,
-          accessToken: account.access_token,
-          refreshToken: account.refresh_token,
-          expiresAt: account.expires_at ? account.expires_at * 1000 : Date.now() + 3600 * 1000,
-        };
-      }
+        token.accessToken = account.access_token;
+        token.refreshToken = account.refresh_token;
+        token.expiresAt = account.expires_at
+          ? account.expires_at * 1000
+          : Date.now() + 3600 * 1000;
 
-      // Check if access token is still valid (using safety window of 10s)
-      if (token.expiresAt && Date.now() < (token.expiresAt as number) - 10000) {
+        // Keep the user id
+        token.sub = account.providerAccountId || token.sub;
+
         return token;
       }
 
@@ -95,13 +80,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       return await refreshAccessToken(token);
     },
     async session({ session, token }: { session: Session; token: JWT }) {
-      if (token) {
-        session.accessToken = token.accessToken;
-        session.refreshToken = token.refreshToken;
-        session.error = token.error;
+      if (session.user && token.sub) {
+        session.user.id = token.sub;
       }
+
+      session.accessToken = token.accessToken;
+      session.refreshToken = token.refreshToken;
+      session.error = token.error;
+
       return session;
     },
   },
 });
-
