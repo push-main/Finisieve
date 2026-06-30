@@ -241,7 +241,7 @@ export function AppSidebar() {
           <div className="max-h-72 overflow-y-auto space-y-1 pr-1">
             {tasks.length === 0 ? (
               <p className="text-xs text-muted-foreground px-2 py-1 italic">
-                {loading ? "Syncing..." : "No tasks yet"}
+                {loading ? "Syncing..." : "No synced tasks"}
               </p>
             ) : (
               <>

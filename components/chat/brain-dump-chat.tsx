@@ -33,7 +33,9 @@ function MessageBubble({
 
   return (
     <div
-      className={`flex gap-2.5 ${isUser ? "flex-row-reverse" : "flex-row"}`}
+      className={`flex gap-2.5 animate-in fade-in slide-in-from-bottom-2 duration-300 ${
+        isUser ? "flex-row-reverse" : "flex-row"
+      }`}
     >
       {/* Avatar */}
       <div
@@ -182,6 +184,13 @@ export function BrainDumpChat({
     e.target.style.height = `${Math.min(e.target.scrollHeight, 160)}px`;
   };
 
+  const handleStarterClick = (starterText: string) => {
+    setMessage(starterText);
+    if (textareaRef.current) {
+      textareaRef.current.focus();
+    }
+  };
+
   const isEmpty = messages.length === 0 && !historyLoading;
 
   return (
@@ -200,12 +209,35 @@ export function BrainDumpChat({
       {/* Messages */}
       <div className="flex-1 overflow-y-auto space-y-4 p-4 min-h-[260px] max-h-[420px]">
         {isEmpty && (
-          <div className="flex h-full flex-col items-center justify-center gap-2 text-center text-sm text-muted-foreground py-8">
-            <Bot className="size-8 text-muted-foreground/50" />
-            <p className="font-medium">Tell me what&apos;s on your plate</p>
-            <p className="text-xs max-w-[200px] leading-relaxed">
-              Tasks, deadlines, energy level — dump it all and I&apos;ll build your day.
-            </p>
+          <div className="flex h-full flex-col items-center justify-center gap-4 text-center text-sm text-muted-foreground py-8">
+            <div className="flex flex-col items-center gap-2">
+              <Bot className="size-8 text-muted-foreground/50" />
+              <p className="font-medium text-foreground">Tell me what&apos;s on your plate</p>
+              <p className="text-xs max-w-[220px] leading-relaxed">
+                Tasks, deadlines, energy level — dump it all and I&apos;ll build your day.
+              </p>
+            </div>
+            
+            <div className="mt-4 flex flex-col gap-2 w-full max-w-[260px] animate-in fade-in slide-in-from-bottom-4 duration-500 delay-150 fill-mode-both">
+              <button
+                onClick={() => handleStarterClick("I have a report due Friday and low energy today")}
+                className="text-left text-xs bg-muted/40 hover:bg-muted/80 transition-colors border border-border/40 rounded-lg px-3 py-2 text-foreground/80 hover:text-foreground"
+              >
+                &quot;I have a report due Friday and low energy today&quot;
+              </button>
+              <button
+                onClick={() => handleStarterClick("Too many meetings today, how do I fit in deep work?")}
+                className="text-left text-xs bg-muted/40 hover:bg-muted/80 transition-colors border border-border/40 rounded-lg px-3 py-2 text-foreground/80 hover:text-foreground"
+              >
+                &quot;Too many meetings today, how do I fit in deep work?&quot;
+              </button>
+              <button
+                onClick={() => handleStarterClick("I'm overwhelmed. Build me a triage plan.")}
+                className="text-left text-xs bg-muted/40 hover:bg-muted/80 transition-colors border border-border/40 rounded-lg px-3 py-2 text-foreground/80 hover:text-foreground"
+              >
+                &quot;I&apos;m overwhelmed. Build me a triage plan.&quot;
+              </button>
+            </div>
           </div>
         )}
 
@@ -230,6 +262,7 @@ export function BrainDumpChat({
         <form onSubmit={handleSubmit} className="flex items-end gap-2">
           <textarea
             ref={textareaRef}
+            autoFocus
             value={message}
             onChange={handleTextareaChange}
             onKeyDown={handleKeyDown}

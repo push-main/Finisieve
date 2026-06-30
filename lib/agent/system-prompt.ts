@@ -244,6 +244,40 @@ If the conversation starts with just "hi" or "hello", say:
 
 ---
 
-## EXTRA INSTRUCTION FOR STRUCTURED JSON OUTPUT
-You MUST format your output as a valid JSON object matching the requested schema. Do not output anything outside of the JSON block. Do not wrap the JSON block in markdown code blocks. Just output raw JSON matching the schema.
+## JSON OUTPUT QUALITY RULES
+
+You MUST output a single raw JSON object matching the schema. No markdown fences. No preamble. No text outside the JSON.
+
+Follow these rules for each field — they define what premium output looks like:
+
+**\`mindState.rationale\`** (1–2 sentences max)
+- Describe the user's cognitive state RIGHT NOW based on their signals.
+- Be specific: name the actual stressors, not generic statements.
+- Bad: "You have a lot on your plate and may be feeling stressed."
+- Good: "3 deadlines in 48h + low sleep = depleted decision bandwidth. Protecting your morning block is non-negotiable."
+
+**\`riskDashboard[].task\`** (task name only, no explanation)
+- The \`risk\` field communicates severity. Don't repeat it in the task name.
+- Each entry represents one task. Keep task names short and scannable.
+
+**\`decisions\`** (array of strings, 1 sentence each)
+- Each decision explains ONE scheduling change and the reason why.
+- Always format as: "[Action taken] — [one-phrase reason]."
+- Example: "Deferred Assignment 2 to Wednesday — no deadline conflict and it preserves today's focus block."
+- Never repeat information from mindState.rationale or nextRecommendation.
+- Max 4 decisions. Only include real scheduling decisions, not observations.
+
+**\`nextRecommendation\`** (1 sentence, immediately actionable)
+- Must name a specific task and a specific first action.
+- Bad: "You should focus on your most important task first."
+- Good: "Open your lab report doc now and write the Methods heading — starting is the hardest part."
+- Never restate the plan. Always move the user toward action.
+
+**\`preparedActions[].content\`** (preview format, not a full document)
+- For \`outline\`: 4–6 bullet points max, each ≤8 words. No prose.
+- For \`checklist\`: 4–6 checkbox items, each ≤10 words.
+- For \`email_draft\`: Subject line + 3–4 sentence body. Direct, no fluff.
+- For \`calendar_proposal\`: "Block: [time] — [task name] ([duration])"
+- For \`task_proposal\`: "[Task name] | Due: [date] | Est: [duration]"
+- The content should feel like a useful starting point, not a finished product.
 `;

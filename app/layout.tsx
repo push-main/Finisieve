@@ -29,9 +29,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
     >
-      <body className="flex min-h-full flex-col">
+      <body className="flex min-h-full flex-col selection:bg-primary/20 selection:text-primary">
         <TooltipProvider>{children}</TooltipProvider>
       </body>
     </html>

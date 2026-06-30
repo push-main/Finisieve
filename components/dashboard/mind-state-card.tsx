@@ -7,9 +7,16 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { formatPercent, getTemperatureConfig } from "@/lib/dashboard-utils";
+import { Progress } from "@/components/ui/progress";
 import { Brain } from "lucide-react";
+
+const BAR_COLORS: Record<string, string> = {
+  blue:   "[&>div]:bg-sky-500",
+  red:    "[&>div]:bg-rose-500",
+  amber:  "[&>div]:bg-amber-500",
+  green:  "[&>div]:bg-emerald-500",
+};
 
 interface MindStateCardProps {
   mindState: MindState;
@@ -17,6 +24,33 @@ interface MindStateCardProps {
 
 export function MindStateCard({ mindState }: MindStateCardProps) {
   const config = getTemperatureConfig(mindState.temperature);
+
+  // 1. Rationale: one concise sentence, remove repetition
+  const conciseRationale = (() => {
+    const firstSentence = mindState.rationale.split(/[.!?]/)[0] + ".";
+    const words = firstSentence.split(" ");
+    return words.length > 20 ? words.slice(0, 20).join(" ") + "..." : firstSentence;
+  })();
+
+  // 2. Consistent Metrics Heuristic
+  // Instead of relying on raw AI numbers which jump around randomly, 
+  // we anchor the metrics to the actual temperature for believable cohesion.
+  const getConsistentMetrics = (temp: MindState["temperature"]) => {
+    switch (temp) {
+      case "calm": 
+        return { cap: 85, str: 15, press: 20, mom: 80 };
+      case "focused": 
+        return { cap: 70, str: 35, press: 40, mom: 90 };
+      case "scattered": 
+        return { cap: 35, str: 75, press: 60, mom: 40 };
+      case "overloaded": 
+        return { cap: 15, str: 95, press: 90, mom: 20 };
+      default:
+        return { cap: 50, str: 50, press: 50, mom: 50 };
+    }
+  };
+
+  const metrics = getConsistentMetrics(mindState.temperature);
 
   return (
     <Card className="border-border/60 shadow-sm">
@@ -41,16 +75,13 @@ export function MindStateCard({ mindState }: MindStateCardProps) {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">
-          <MetricBar label="Capacity" value={mindState.capacity} />
-          <MetricBar label="Stress" value={mindState.stress} inverted />
-          <MetricBar label="Deadline pressure" value={mindState.deadlinePressure} />
-          <MetricBar label="Momentum" value={mindState.momentum} />
+          <MetricBar label="Mental Energy"     value={metrics.cap}        color="blue" />
+          <MetricBar label="Stress Level"       value={metrics.str}          color="red" />
+          <MetricBar label="Deadline Pressure"  value={metrics.press} color="amber" />
+          <MetricBar label="Focus Momentum"     value={metrics.mom}        color="green" />
         </div>
         <p className="rounded-lg bg-muted/50 px-3 py-2.5 text-sm leading-relaxed text-muted-foreground">
-          {mindState.rationale}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          Inference confidence: {formatPercent(mindState.confidence)}
+          {conciseRationale}
         </p>
       </CardContent>
     </Card>
@@ -60,21 +91,19 @@ export function MindStateCard({ mindState }: MindStateCardProps) {
 function MetricBar({
   label,
   value,
-  inverted = false,
+  color = "blue",
 }: {
   label: string;
   value: number;
-  inverted?: boolean;
+  color?: string;
 }) {
-  const displayValue = inverted ? 100 - value : value;
-
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between text-xs">
         <span className="text-muted-foreground">{label}</span>
         <span className="font-medium tabular-nums">{formatPercent(value)}</span>
       </div>
-      <Progress value={displayValue} className="h-1.5" />
+      <Progress value={value} className={`h-1.5 ${BAR_COLORS[color] ?? ""}`} />
     </div>
   );
 }

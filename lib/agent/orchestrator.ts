@@ -47,9 +47,9 @@ export async function generatePlanFromMessage(
   }
 
   const genAI = new GoogleGenerativeAI(apiKey);
-  // Using gemini-2.0-flash as it is the default high-performance fast model
+
   const model = genAI.getGenerativeModel({
-    model: "gemini-2.0-flash",
+    model: "gemini-2.5-flash",
     generationConfig: {
       responseMimeType: "application/json",
       responseSchema: GEMINI_RESPONSE_SCHEMA as Schema,
@@ -94,7 +94,9 @@ User Message / Brain Dump:
       throw new Error("Received empty response from Gemini API.");
     }
 
-    const parsedJson = JSON.parse(responseText);
+    const cleanedText = responseText.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/i, "").trim();
+    console.log("[Finisieve] Raw Gemini Response:", cleanedText);
+    const parsedJson = JSON.parse(cleanedText);
     const validationResult = PlanSnapshotSchema.safeParse(parsedJson);
 
     if (!validationResult.success) {

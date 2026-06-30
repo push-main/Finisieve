@@ -13,6 +13,7 @@ import { getTemperatureConfig } from "@/lib/dashboard-utils";
 import type { PlanSnapshot } from "@/types/plan";
 import { Brain, TriangleAlert } from "lucide-react";
 import { detectConflicts, type ConflictAlert } from "@/lib/conflict-detector";
+import { ExecutionSummary } from "@/components/dashboard/execution-summary";
 
 interface DashboardLayoutProps {
   initialPlan: PlanSnapshot | null;
@@ -80,10 +81,10 @@ export function DashboardLayout({ initialPlan }: DashboardLayoutProps) {
           {isLoading ? (
             /* Loading Skeleton State */
             <div className="space-y-6 animate-pulse">
-              <div className="h-[220px] rounded-xl bg-muted/60" />
-              <div className="h-[180px] rounded-xl bg-muted/40" />
-              <div className="h-[260px] rounded-xl bg-muted/60" />
-              <div className="h-[140px] rounded-xl bg-muted/40" />
+              <div className="h-[220px] rounded-xl bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5 border border-primary/10" />
+              <div className="h-[180px] rounded-xl bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5 border border-primary/10" />
+              <div className="h-[260px] rounded-xl bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5 border border-primary/10" />
+              <div className="h-[140px] rounded-xl bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5 border border-primary/10" />
             </div>
           ) : !plan ? (
             /* Empty/Onboarding State */
@@ -97,13 +98,13 @@ export function DashboardLayout({ initialPlan }: DashboardLayoutProps) {
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-2">
                 <span className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground border border-border/40">
-                  ⚡ Anti-procrastination
+                  ⚡ Adaptive Planning
                 </span>
                 <span className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground border border-border/40">
                   🎯 Completion-focused
                 </span>
                 <span className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground border border-border/40">
-                  🧠 MindState tracking
+                  🧠 Mind State Aware
                 </span>
               </div>
             </div>
@@ -125,7 +126,7 @@ export function DashboardLayout({ initialPlan }: DashboardLayoutProps) {
                   </div>
                 </div>
               )}
-
+              <ExecutionSummary plan={plan} />
               <section id="mindstate">
 
                 <MindStateCard mindState={plan.mindState} />
